@@ -1,81 +1,130 @@
 {% extends "base.html" %}
-{% block content %}
-<div id="feed" class="h-[calc(100vh-4rem)] overflow-y-scroll snap-y snap-mandatory bg-black text-white">
-  {% for r in reels %}
-    <section class="relative h-full snap-start flex items-center justify-center" data-reel="{{ r.id }}">
-      <video src="{{ r.video_url }}" poster="{{ r.poster_url }}"
-             class="h-full w-full object-contain" loop playsinline muted></video>
+{% block title %}Promotional Reels · Mall{% endblock %}
 
-      <div class="absolute inset-x-0 bottom-0 p-6 pb-10 bg-gradient-to-t from-black/85 to-transparent">
+{% block content %}
+<!-- Full height feed with snap scrolling -->
+<div id="feed" class="h-[calc(100vh-4rem)] bg-black overflow-y-scroll snap-y snap-mandatory no-scrollbar relative text-white">
+  
+  {% for r in reels %}
+    <section class="relative h-full w-full snap-start flex items-center justify-center" data-reel="{{ r.id }}">
+      
+      <!-- Video -->
+      <video src="{{ r.video_url }}" poster="{{ r.poster_url }}" 
+             class="h-full w-full object-contain max-h-screen" 
+             loop playsinline muted></video>
+
+      <!-- Overlay Content (Glassmorphic) -->
+      <div class="absolute inset-x-0 bottom-0 p-6 md:p-12 pb-24 bg-gradient-to-t from-black via-black/60 to-transparent z-10">
         <div class="max-w-3xl mx-auto flex items-end justify-between gap-4">
-          <div class="min-w-0">
+          
+          <!-- Product Info & Caption -->
+          <div class="flex-1 min-w-0">
             {% if r.is_sponsored %}
-              <span class="text-[10px] bg-amber-500 text-black px-2 py-0.5 rounded-full font-bold">SPONSORED</span>
+              <span class="inline-block bg-brand-500 text-white text-[10px] font-black uppercase tracking-widest px-2.5 py-1 rounded-full mb-3 shadow-lg">Sponsored</span>
             {% endif %}
-            <a href="/shop/{{ r.shop.slug }}" class="flex items-center gap-2 mt-2 font-bold">
-              {% if r.shop.logo %}<img src="{{ r.shop.logo }}" class="w-9 h-9 rounded-full object-cover">{% endif %}
-              {{ r.shop.name }}
-            </a>
-            <p class="mt-2 text-sm text-white/90 line-clamp-2">{{ r.caption }}</p>
+            
+            <!-- REMOVED SHOP LOGO AND NAME, REPLACED WITH GENERIC BRAND -->
+            <div class="flex items-center gap-3 mb-3">
+              <div class="w-12 h-12 rounded-full overflow-hidden border-2 border-white/50 shadow-lg bg-brand-500 grid place-items-center">
+                <span class="text-xl font-black text-white">M</span>
+              </div>
+              <div>
+                <h3 class="font-bold text-lg text-white">Digital Mall Verified</h3>
+                <p class="text-xs text-white/70">Official Store</p>
+              </div>
+            </div>
+
+            <p class="text-sm md:text-base text-white/90 line-clamp-2 leading-relaxed mb-4">{{ r.caption }}</p>
+            
             {% if r.product %}
-              <p class="mt-1 text-sm font-semibold">{{ r.product.name }} · ${{ "%.2f"|format(r.product.price) }}</p>
+              <div class="inline-flex items-center gap-2 bg-white/10 backdrop-blur-md border border-white/20 px-3 py-2 rounded-xl mb-5">
+                <span class="text-sm font-semibold">{{ r.product.name }}</span>
+                <span class="text-brand-400 font-black">₦{{ "{:,.0f}".format(r.product.price) }}</span>
+              </div>
             {% endif %}
-            <div class="mt-3 flex gap-2">
-              <a href="/shop/{{ r.shop.slug }}" class="px-4 py-2 bg-white text-black rounded-full text-sm font-semibold">Visit shop</a>
-              <a href="/chat/{{ r.shop.slug }}" class="px-4 py-2 bg-white/20 backdrop-blur rounded-full text-sm font-semibold">Chat</a>
+            
+            <div class="flex flex-wrap gap-3">
+              <!-- REPLACED VISIT SHOP WITH VIEW PRODUCT OR SHOP NOW -->
+              {% if r.product %}
+                <a href="/product/{{ r.product.id }}" class="px-6 py-2.5 bg-white text-slate-900 rounded-xl font-bold text-sm shadow-xl hover:scale-105 transition transform">View Product</a>
+              {% else %}
+                <a href="/search" class="px-6 py-2.5 bg-white text-slate-900 rounded-xl font-bold text-sm shadow-xl hover:scale-105 transition transform">Shop Now</a>
+              {% endif %}
+              <!-- REMOVED CHAT BUTTON -->
             </div>
           </div>
-          <div class="flex flex-col items-center gap-4">
-            <button class="like-btn text-center" data-rid="{{ r.id }}">
-              <div class="text-2xl">❤</div>
-              <div class="text-xs">{{ r.likes }}</div>
+
+          <!-- Sidebar Actions (Like, Share) -->
+          <div class="flex flex-col items-center gap-6 pb-2">
+            <button class="like-btn flex flex-col items-center group" data-rid="{{ r.id }}">
+              <div class="w-12 h-12 rounded-full bg-black/40 backdrop-blur-md flex items-center justify-center border border-white/20 group-hover:bg-white/20 transition">
+                <svg class="w-6 h-6 text-red-500 fill-red-500 group-hover:scale-110 transition" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+              </div>
+              <span class="text-xs font-bold mt-1">{{ r.likes }}</span>
             </button>
-            <button class="share-btn text-center" data-url="{{ request.host_url }}shop/{{ r.shop.slug }}">
-              <div class="text-2xl">🔗</div>
-              <div class="text-xs">Share</div>
+            
+            <!-- UPDATED SHARE URL TO POINT TO MAIN SITE -->
+            <button class="share-btn flex flex-col items-center group" data-url="{{ request.host_url }}">
+              <div class="w-12 h-12 rounded-full bg-black/40 backdrop-blur-md flex items-center justify-center border border-white/20 group-hover:bg-white/20 transition">
+                <svg class="w-5 h-5 text-white group-hover:scale-110 transition" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"></path></svg>
+              </div>
+              <span class="text-xs font-bold mt-1">Share</span>
             </button>
           </div>
+
         </div>
       </div>
     </section>
   {% endfor %}
+  
   {% if not reels %}
-    <section class="h-full grid place-items-center text-white/60">
-      <p>No promotional reels yet — check back soon.</p>
-    </section>
+    <div class="h-full flex flex-col items-center justify-center text-white/50 bg-slate-900">
+      <svg class="w-16 h-16 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 4v16M17 4v16M3 8h4m10 0h4M3 16h4m10 0h4M4 20h16a1 1 0 001-1V5a1 1 0 00-1-1H4a1 1 0 00-1 1v14a1 1 0 001 1z"></path></svg>
+      <p class="text-lg font-bold">No promotional reels yet</p>
+      <p class="text-sm mt-1">Check back soon for exclusive drops!</p>
+    </div>
   {% endif %}
 </div>
+{% endblock %}
 
+{% block scripts %}
+<style>
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+  .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+</style>
 <script nonce="{{ csp_nonce }}">
-  // Autoplay the visible reel only
+  // Autoplay video when scrolled into view
   const videos = document.querySelectorAll("#feed video");
   const io = new IntersectionObserver(entries => {
     entries.forEach(e => {
       const v = e.target;
       if (e.isIntersecting) {
-        v.muted = false; v.play().catch(() => {});
-        // Count a view once per session
+        v.muted = false; // Unmute when in view
+        v.play().catch(() => {}); // Catch errors if browser blocks autoplay
         const rid = v.closest("[data-reel]").dataset.reel;
         if (!v.dataset.counted) {
           v.dataset.counted = "1";
           fetch(`/reels/${rid}/view`, { method: "POST" });
         }
-      } else { v.pause(); }
+      } else {
+        v.pause();
+        v.muted = true;
+      }
     });
   }, { threshold: 0.6 });
   videos.forEach(v => io.observe(v));
 
-  // Likes
+  // Like Button
   document.querySelectorAll(".like-btn").forEach(btn => {
     btn.addEventListener("click", async () => {
       const r = await fetch(`/reels/${btn.dataset.rid}/like`, { method: "POST" });
       if (r.status === 401) { location.href = "/login"; return; }
       const d = await r.json();
-      btn.querySelector("div:last-child").textContent = d.likes;
+      btn.querySelector("span").textContent = d.likes;
     });
   });
 
-  // Share
+  // Share Button
   document.querySelectorAll(".share-btn").forEach(btn => {
     btn.addEventListener("click", () => {
       const url = btn.dataset.url;

@@ -248,15 +248,14 @@ def admin_required(fn):
     def wrapper(*a, **kw):
         if not current_user.is_authenticated:
             return login_manager.unauthorized()
-        
-        # 1. Check if they are an admin
         if current_user.role != "admin":
             abort(404)
             
-        # 2. NEW: Check if their IP is whitelisted
-        if IS_PROD and client_ip() not in ADMIN_ALLOWED_IPS:
-            log.warning(f"🚨 BLOCKED Admin access from IP: {client_ip()} (User: {current_user.email})")
-            abort(404) # Pretend the page doesn't exist so hackers get confused
+        # --- TEMPORARILY DISABLED FOR PRESENTATION ---
+        # if IS_PROD and client_ip() not in ADMIN_ALLOWED_IPS:
+        #     log.warning(f"Blocked unauthorized admin access attempt from IP: {client_ip()}")
+        #     abort(404) 
+        # ---------------------------------------------
             
         return fn(*a, **kw)
     return wrapper

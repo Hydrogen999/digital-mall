@@ -79,11 +79,11 @@ IS_PROD = APP_ENV != "development"
 # ... (existing configs) ...
 
 # NEW: Admin IP Whitelist
-ADMIN_ALLOWED_IPS = {
-    "10.232.178.1",  # Replace with YOUR actual IP address
-    "127.0.0.1",     # Allows localhost for local testing
-    "0.0.0.0"
-}
+# ADMIN_ALLOWED_IPS = {
+#     "10.232.178.1",  # Replace with YOUR actual IP address
+#     "127.0.0.1",     # Allows localhost for local testing
+#     "0.0.0.0"
+# }
 APP_ENV = os.environ.get("APP_ENV", "production").lower()
 IS_PROD = APP_ENV != "development"
 CSP_MODE = os.environ.get("CSP_MODE", "report-only").lower()

@@ -1642,8 +1642,11 @@ def admin_reject_withdrawal(wid):
 # ==================================================================
 @app.route("/admin")
 @admin_required
+@app.route("/admin")
+@admin_required
 def admin_dashboard():
     active_shops = Shop.query.filter(Shop.activation_paid == True).count()
+    total_vendors = Shop.query.count() # NEW: Count all vendors
     delivered = OrderItem.query.filter_by(status="DELIVERED").all()
     commission = sum(i.price * i.qty * PLATFORM_COMMISSION for i in delivered)
     sub_revenue = active_shops * ACTIVATION_FEE_NGN
@@ -1655,8 +1658,16 @@ def admin_dashboard():
         "pending_payouts": Withdrawal.query.filter_by(status="PENDING").count(),
         "total_users": User.query.count(), "total_orders": Order.query.count(),
         "total_products": Product.query.count(), "active_shops": active_shops,
+        "total_vendors": total_vendors, # Pass to template
     }
     return render_template("admin_dashboard.html", stats=stats)
+
+@app.route("/admin/vendors")
+@admin_required
+def admin_vendors():
+    # Get all vendors, ordered by newest first
+    shops = Shop.query.order_by(Shop.created_at.desc()).all()
+    return render_template("admin_vendors.html", shops=shops)
 
 @app.route("/admin/applications")
 @admin_required

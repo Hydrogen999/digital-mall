@@ -1640,8 +1640,7 @@ def admin_reject_withdrawal(wid):
 # ==================================================================
 # ADMIN
 # ==================================================================
-@app.route("/admin")
-@admin_required
+
 @app.route("/admin")
 @admin_required
 def admin_dashboard():

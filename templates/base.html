@@ -113,7 +113,8 @@
         {% endif %}
         <a href="/dashboard" class="block text-slate-700 font-medium px-4 py-2.5 hover:bg-slate-50 rounded-xl">Dashboard</a>
         <a href="/wishlist" class="block text-slate-700 font-medium px-4 py-2.5 hover:bg-slate-50 rounded-xl">Wishlist</a>
-       
+       <a href="/referrals" class="block text-brand-600 font-bold bg-brand-50 px-4 py-2.5 rounded-xl">🎁 Refer & Earn</a>
+        <a href="/referrals" class="text-brand-600 hover:text-brand-700 font-bold transition">Refer & Earn</a>
         <form action="/logout" method="POST" class="pt-2 border-t border-slate-100">
           <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
           <button class="w-full text-left text-red-500 font-bold px-4 py-2.5 hover:bg-red-50 rounded-xl">Logout</button>

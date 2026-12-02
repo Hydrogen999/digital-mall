@@ -888,34 +888,10 @@ def wishlist():
     items = Wishlist.query.filter_by(user_id=current_user.id).all()
     return render_template("wishlist.html", items=items)
 
-@app.route("/reels")
-def reels_feed():
-    reels = (Reel.query.filter_by(is_approved=True).join(Shop).filter(Shop.is_approved.is_(True))
-             .order_by(Reel.is_sponsored.desc(), Reel.created_at.desc()).limit(30).all())
-    return render_template("reels.html", reels=reels)
 
-@app.route("/reels/<int:rid>/like", methods=["POST"])
-@login_required
-@rate_limit(60, 60, "like", per_user=True)
-def like_reel(rid):
-    r = Reel.query.filter_by(id=rid, is_approved=True).first_or_404()
-    existing = ReelLike.query.filter_by(reel_id=r.id, user_id=current_user.id).first()
-    if existing:
-        db.session.delete(existing)
-        r.likes = max(0, (r.likes or 0) - 1)
-    else:
-        db.session.add(ReelLike(reel_id=r.id, user_id=current_user.id))
-        r.likes = (r.likes or 0) + 1
-    db.session.commit()
-    return jsonify({"likes": r.likes})
 
-@app.route("/reels/<int:rid>/view", methods=["POST"])
-@rate_limit(120, 60, "reelview")
-def view_reel(rid):
-    if limiter.allow(f"reelview:{rid}:{client_ip()}", 1, 3600):
-        Reel.query.filter_by(id=rid, is_approved=True).update({Reel.views: Reel.views + 1}, synchronize_session=False)
-        db.session.commit()
-    return jsonify({"ok": True})
+
+
 
 # ==================================================================
 # CHAT

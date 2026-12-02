@@ -37,6 +37,12 @@
   <!-- REGISTER form -->
   <form data-panel="register" method="POST" action="/register"
         class="auth-panel hidden bg-white rounded-2xl border border-slate-200 p-6 space-y-4">
+          <form data-panel="register" method="POST" action="/register"
+        class="auth-panel hidden bg-white rounded-2xl border border-slate-200 p-6 space-y-4">
+    <!-- NEW: Hidden input for referral code -->
+    <input type="hidden" name="ref" id="referral-input" value="">
+    
+    <!-- ... rest of your form ... -->
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <div>
       <label class="text-sm font-medium">Full name</label>
@@ -87,5 +93,13 @@
       document.querySelector(`[data-panel="${tab.dataset.tab}"]`).classList.remove("hidden");
     });
   });
+    // Grab the referral code from the URL (e.g. ?ref=ADEX1234)
+  const urlParams = new URLSearchParams(window.location.search);
+  const refCode = urlParams.get('ref');
+  if (refCode) {
+    document.getElementById('referral-input').value = refCode;
+    // Automatically switch to the "Create Account" tab if a ref code is present
+    document.querySelector('[data-tab="register"]').click();
+  }
 </script>
 {% endblock %}

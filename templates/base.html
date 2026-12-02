@@ -3,9 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="csrf-token" content="{{ csrf_token() }}">
   <title>{% block title %}Digital Mall{% endblock %}</title>
-  
     <!-- PWA Manifest -->
   <link rel="manifest" href="/static/manifest.json">
   <meta name="theme-color" content="#0f172a">
@@ -115,7 +113,7 @@
         {% endif %}
         <a href="/dashboard" class="block text-slate-700 font-medium px-4 py-2.5 hover:bg-slate-50 rounded-xl">Dashboard</a>
         <a href="/wishlist" class="block text-slate-700 font-medium px-4 py-2.5 hover:bg-slate-50 rounded-xl">Wishlist</a>
-        <a href="/reels" class="block text-slate-700 font-medium px-4 py-2.5 hover:bg-slate-50 rounded-xl">Reels</a>
+       
         <form action="/logout" method="POST" class="pt-2 border-t border-slate-100">
           <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
           <button class="w-full text-left text-red-500 font-bold px-4 py-2.5 hover:bg-red-50 rounded-xl">Logout</button>
@@ -139,7 +137,7 @@
         <span class="text-sm text-slate-500">© 2026 All rights reserved.</span>
       </div>
       <div class="flex gap-6 text-sm text-slate-500 font-medium">
-        <a href="/reels" class="hover:text-brand-600 transition">Reels</a>
+        
         <a href="/shops" class="hover:text-brand-600 transition">Shops</a>
         <a href="/register" class="hover:text-brand-600 transition">Sell on Mall</a>
       </div>

@@ -155,7 +155,7 @@
       if (badge) badge.innerText = count;
     }
 
-    // Checkout Submit
+      // Checkout Submit
     document.getElementById("checkout-form").addEventListener("submit", async (e) => {
       e.preventDefault();
       const btn = document.getElementById("pay-btn");
@@ -171,10 +171,16 @@
         phone: fd.get("phone")
       };
 
+      // GET THE CSRF TOKEN
+      const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+
       try {
         const res = await fetch("/checkout", {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: { 
+            "Content-Type": "application/json",
+            "X-CSRFToken": csrfToken // <--- THIS WAS MISSING
+          },
           body: JSON.stringify(payload)
         });
         const data = await res.json();

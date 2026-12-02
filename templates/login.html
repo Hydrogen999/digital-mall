@@ -19,8 +19,8 @@
 
   <!-- Tabs -->
   <div class="flex bg-slate-100 p-1 rounded-xl mb-4">
-    <button data-tab="login" class="auth-tab flex-1 py-2 rounded-lg text-sm font-semibold bg-white shadow-sm">Sign in</button>
-    <button data-tab="register" class="auth-tab flex-1 py-2 rounded-lg text-sm font-semibold text-slate-600">Create account</button>
+    <button data-tab="login" id="tab-login" class="auth-tab flex-1 py-2 rounded-lg text-sm font-semibold bg-white shadow-sm">Sign in</button>
+    <button data-tab="register" id="tab-register" class="auth-tab flex-1 py-2 rounded-lg text-sm font-semibold text-slate-600">Create account</button>
   </div>
 
   <!-- LOGIN form -->
@@ -64,7 +64,7 @@
     </div>
     <div>
       <label class="text-sm font-medium">Password</label>
-      <input name="password" type="password" required minlength="10"
+      <input name="password" type="password" required minlength="10" placeholder="At least 10 characters"
              class="w-full mt-1 px-3 py-2 border rounded-lg focus:ring-2 focus:ring-brand-400 outline-none">
     </div>
     <div>
@@ -86,27 +86,35 @@
 </div>
 
 <script nonce="{{ csp_nonce }}">
-  // Tab switching
-  document.querySelectorAll(".auth-tab").forEach(tab => {
-    tab.addEventListener("click", () => {
-      document.querySelectorAll(".auth-tab").forEach(t => {
-        t.classList.remove("bg-white", "shadow-sm");
-        t.classList.add("text-slate-600");
-      });
-      tab.classList.add("bg-white", "shadow-sm");
-      tab.classList.remove("text-slate-600");
-      document.querySelectorAll(".auth-panel").forEach(p => p.classList.add("hidden"));
-      document.querySelector(`[data-panel="${tab.dataset.tab}"]`).classList.remove("hidden");
+  // Tab switching function
+  function switchTab(tabName) {
+    document.querySelectorAll(".auth-tab").forEach(t => {
+      t.classList.remove("bg-white", "shadow-sm");
+      t.classList.add("text-slate-600");
     });
+    document.querySelectorAll(".auth-panel").forEach(p => p.classList.add("hidden"));
+    
+    const activeTab = document.querySelector(`[data-tab="${tabName}"]`);
+    activeTab.classList.add("bg-white", "shadow-sm");
+    activeTab.classList.remove("text-slate-600");
+    document.querySelector(`[data-panel="${tabName}"]`).classList.remove("hidden");
+  }
+
+  document.querySelectorAll(".auth-tab").forEach(tab => {
+    tab.addEventListener("click", () => switchTab(tab.dataset.tab));
   });
 
-  // Grab the referral code from the URL (e.g. ?ref=ADEX1234)
+  // 1. Grab the referral code from the URL
   const urlParams = new URLSearchParams(window.location.search);
   const refCode = urlParams.get('ref');
   if (refCode) {
     document.getElementById('referral-input').value = refCode;
-    // Automatically switch to the "Create Account" tab
-    document.querySelector('[data-tab="register"]').click();
+    switchTab('register'); // Open register tab automatically
+  }
+
+  // 2. If the URL is /register (meaning a signup error occurred), keep the register tab open!
+  if (window.location.pathname === '/register' || window.location.pathname === '/register/') {
+    switchTab('register');
   }
 </script>
 {% endblock %}

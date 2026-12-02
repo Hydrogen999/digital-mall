@@ -159,6 +159,44 @@
     });
     
   </script>
+    <script nonce="{{ csp_nonce }}">
+    // Global Add to Cart logic (Works on every page)
+    document.addEventListener('click', function(e) {
+      const btn = e.target.closest('[data-add-to-cart]');
+      if (!btn) return;
+
+      // Prevent default if the button is inside an anchor tag
+      e.preventDefault();
+
+      const item = JSON.parse(btn.getAttribute('data-add-to-cart'));
+      const KEY = "mall_cart";
+      let cart = JSON.parse(localStorage.getItem(KEY) || "[]");
+      const existing = cart.find(i => i.id === item.id);
+      
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        cart.push({ ...item, qty: 1 });
+      }
+      
+      localStorage.setItem(KEY, JSON.stringify(cart));
+
+      // Update the Cart Badge in the Navbar
+      const count = cart.reduce((sum, i) => sum + i.qty, 0);
+      const badge = document.getElementById("nav-cart-count");
+      if (badge) badge.innerText = count;
+
+      // Visual feedback (change button to a green checkmark)
+      const originalHTML = btn.innerHTML;
+      btn.innerHTML = `<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>`;
+      btn.classList.add("bg-emerald-500", "text-white");
+      
+      setTimeout(() => {
+        btn.innerHTML = originalHTML;
+        btn.classList.remove("bg-emerald-500", "text-white");
+      }, 1500);
+    });
+  </script>
 
   {% block scripts %}{% endblock %}
     <script nonce="{{ csp_nonce }}">

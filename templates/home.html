@@ -4,7 +4,6 @@
 {% block content %}
 <!-- Hero Section -->
 <section class="relative overflow-hidden bg-slate-900 text-white">
-  <!-- Decorative gradients -->
   <div class="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[500px] bg-brand-500/20 blur-[120px] rounded-full pointer-events-none"></div>
   <div class="absolute bottom-0 right-0 w-[800px] h-[400px] bg-blue-500/10 blur-[100px] rounded-full pointer-events-none"></div>
   
@@ -23,11 +22,28 @@
       <a href="/search" class="w-full sm:w-auto px-8 py-4 bg-brand-500 hover:bg-brand-400 text-white rounded-full font-bold text-lg transition shadow-[0_0_40px_-10px_rgba(245,158,11,0.5)]">
         Explore Products
       </a>
-      <a href="/reels" class="w-full sm:w-auto px-8 py-4 bg-white/10 hover:bg-white/20 border border-white/20 backdrop-blur-md text-white rounded-full font-bold text-lg transition flex items-center justify-center gap-2">
-        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z" clip-rule="evenodd" fill-rule="evenodd"></path></svg>
-        Watch Reels
-      </a>
     </div>
+  </div>
+</section>
+
+<!-- JUMIA-STYLE PROMO BANNER -->
+<section class="max-w-7xl mx-auto px-4 py-8">
+  <div class="relative bg-gradient-to-r from-amber-400 to-orange-500 rounded-3xl overflow-hidden shadow-lg flex flex-col md:flex-row items-center justify-between p-8 md:p-12">
+    <div class="relative z-10 md:max-w-lg mb-6 md:mb-0 text-center md:text-left">
+      <span class="bg-white text-orange-600 text-xs font-black uppercase tracking-widest px-3 py-1 rounded-full mb-4 inline-block">Limited Time Offer</span>
+      <h2 class="text-3xl md:text-5xl font-black text-white leading-tight mb-4">Mega Sale is Live!</h2>
+      <p class="text-white/90 text-lg mb-6">Up to 50% off on selected verified products. Don't miss out on these exclusive deals.</p>
+      <a href="/search" class="inline-block bg-slate-900 hover:bg-slate-800 text-white px-8 py-3 rounded-xl font-bold transition">Shop the Sale</a>
+    </div>
+    <div class="relative z-10 shrink-0">
+      <!-- Placeholder for promo image -->
+      <div class="w-48 h-48 md:w-64 md:h-64 bg-white/20 rounded-full border-4 border-white/40 flex items-center justify-center backdrop-blur-sm">
+        <span class="text-6xl">🛍️</span>
+      </div>
+    </div>
+    <!-- Decorative background circles -->
+    <div class="absolute top-0 right-0 w-64 h-64 bg-white/20 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2"></div>
+    <div class="absolute bottom-0 left-0 w-64 h-64 bg-black/10 rounded-full blur-3xl translate-y-1/2 -translate-x-1/2"></div>
   </div>
 </section>
 
@@ -47,7 +63,10 @@
     
     <div class="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
       {% for p in products %}
-        <a href="/product/{{ p.id }}" class="group bg-white rounded-3xl border border-slate-200/80 overflow-hidden hover:shadow-float hover:border-brand-200 transition-all duration-300 flex flex-col">
+        <a href="/product/{{ p.id }}" class="group bg-white rounded-3xl border border-slate-200/80 overflow-hidden hover:shadow-float hover:border-brand-200 transition-all duration-300 flex flex-col relative">
+          <!-- Sponsored Badge (Mockup for Jumia Style) -->
+          <div class="absolute top-3 left-3 bg-slate-900/80 text-white backdrop-blur text-[10px] font-bold px-2 py-1 rounded-md z-10 uppercase tracking-widest">Sponsored</div>
+          
           <div class="aspect-[4/5] bg-slate-100 relative overflow-hidden">
             {% if p.image %}
               <img src="{{ p.image }}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
@@ -57,7 +76,6 @@
             </div>
           </div>
           <div class="p-4 flex flex-col flex-1">
-            <!-- REMOVED SHOP NAME HERE -->
             <h3 class="font-semibold text-slate-900 truncate mb-2 group-hover:text-brand-600 transition">{{ p.name }}</h3>
             <div class="mt-auto pt-2 flex items-center gap-2">
               <div class="w-6 h-6 rounded-full bg-brand-50 text-brand-600 grid place-items-center shrink-0">

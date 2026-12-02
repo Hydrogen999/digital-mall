@@ -4,10 +4,18 @@
 <div class="max-w-md mx-auto px-4 py-16">
 
   <div class="text-center mb-8">
-    <h1 class="text-3xl font-black">Welcome to <span class="text-amber-500">Mall.</span></h1>
+    <h1 class="text-3xl font-black">Welcome to <span class="text-brand-500">Mall.</span></h1>
     <p class="text-slate-500 text-sm mt-2">Sign in or create an account to start shopping.</p>
   </div>
 
+  {% with msgs = get_flashed_messages(with_categories=true) %}
+    {% for cat, msg in msgs %}
+      <div class="mb-4 rounded-xl p-3 text-sm font-bold
+        {{ 'bg-red-50 text-red-700 border border-red-200' if cat == 'error' else 'bg-emerald-50 text-emerald-700 border border-emerald-200' }}">
+        {{ msg }}
+      </div>
+    {% endfor %}
+  {% endwith %}
 
   <!-- Tabs -->
   <div class="flex bg-slate-100 p-1 rounded-xl mb-4">
@@ -22,14 +30,17 @@
     <div>
       <label class="text-sm font-medium">Email</label>
       <input name="email" type="email" required
-             class="w-full mt-1 px-3 py-2 border rounded-lg focus:ring-2 focus:ring-amber-400 outline-none">
+             class="w-full mt-1 px-3 py-2 border rounded-lg focus:ring-2 focus:ring-brand-400 outline-none">
     </div>
     <div>
-      <label class="text-sm font-medium">Password</label>
-      <input name="password" type="password" required maxlength="256" autocomplete="current-password"
-             class="w-full mt-1 px-3 py-2 border rounded-lg focus:ring-2 focus:ring-amber-400 outline-none">
+      <div class="flex justify-between items-center">
+        <label class="text-sm font-medium">Password</label>
+        <a href="/reset-password" class="text-xs text-brand-600 hover:underline font-semibold">Forgot password?</a>
+      </div>
+      <input name="password" type="password" required
+             class="w-full mt-1 px-3 py-2 border rounded-lg focus:ring-2 focus:ring-brand-400 outline-none">
     </div>
-    <button class="w-full py-3 bg-amber-500 hover:bg-amber-600 text-white rounded-lg font-semibold">
+    <button class="w-full py-3 bg-brand-500 hover:bg-brand-600 text-white rounded-lg font-semibold">
       Sign in
     </button>
   </form>
@@ -37,43 +48,37 @@
   <!-- REGISTER form -->
   <form data-panel="register" method="POST" action="/register"
         class="auth-panel hidden bg-white rounded-2xl border border-slate-200 p-6 space-y-4">
-          <form data-panel="register" method="POST" action="/register"
-        class="auth-panel hidden bg-white rounded-2xl border border-slate-200 p-6 space-y-4">
-    <!-- NEW: Hidden input for referral code -->
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <!-- Hidden referral input -->
     <input type="hidden" name="ref" id="referral-input" value="">
     
-    <!-- ... rest of your form ... -->
-    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <div>
       <label class="text-sm font-medium">Full name</label>
       <input name="username" required
-             class="w-full mt-1 px-3 py-2 border rounded-lg focus:ring-2 focus:ring-amber-400 outline-none">
+             class="w-full mt-1 px-3 py-2 border rounded-lg focus:ring-2 focus:ring-brand-400 outline-none">
     </div>
     <div>
       <label class="text-sm font-medium">Email</label>
       <input name="email" type="email" required
-             class="w-full mt-1 px-3 py-2 border rounded-lg focus:ring-2 focus:ring-amber-400 outline-none">
+             class="w-full mt-1 px-3 py-2 border rounded-lg focus:ring-2 focus:ring-brand-400 outline-none">
     </div>
-       <div>
-      <div class="flex justify-between items-center">
-        <label class="text-sm font-medium">Password</label>
-        <a href="/reset-password" class="text-xs text-amber-600 hover:underline font-semibold">Forgot password?</a>
-      </div>
-      <input name="password" type="password" required
-             class="w-full mt-1 px-3 py-2 border rounded-lg focus:ring-2 focus:ring-amber-400 outline-none">
+    <div>
+      <label class="text-sm font-medium">Password</label>
+      <input name="password" type="password" required minlength="10"
+             class="w-full mt-1 px-3 py-2 border rounded-lg focus:ring-2 focus:ring-brand-400 outline-none">
     </div>
     <div>
       <label class="text-sm font-medium">I want to…</label>
       <div class="mt-1 grid grid-cols-2 gap-2">
-        <label class="border rounded-lg p-3 cursor-pointer has-[:checked]:border-amber-500 has-[:checked]:bg-amber-50">
+        <label class="border rounded-lg p-3 cursor-pointer has-[:checked]:border-brand-500 has-[:checked]:bg-brand-50">
           <input type="radio" name="role" value="customer" checked class="mr-2">Shop
         </label>
-        <label class="border rounded-lg p-3 cursor-pointer has-[:checked]:border-amber-500 has-[:checked]:bg-amber-50">
+        <label class="border rounded-lg p-3 cursor-pointer has-[:checked]:border-brand-500 has-[:checked]:bg-brand-50">
           <input type="radio" name="role" value="vendor" class="mr-2">Sell
         </label>
       </div>
     </div>
-    <button class="w-full py-3 bg-amber-500 hover:bg-amber-600 text-white rounded-lg font-semibold">
+    <button class="w-full py-3 bg-brand-500 hover:bg-brand-600 text-white rounded-lg font-semibold">
       Create account
     </button>
   </form>
@@ -81,6 +86,7 @@
 </div>
 
 <script nonce="{{ csp_nonce }}">
+  // Tab switching
   document.querySelectorAll(".auth-tab").forEach(tab => {
     tab.addEventListener("click", () => {
       document.querySelectorAll(".auth-tab").forEach(t => {
@@ -93,12 +99,13 @@
       document.querySelector(`[data-panel="${tab.dataset.tab}"]`).classList.remove("hidden");
     });
   });
-    // Grab the referral code from the URL (e.g. ?ref=ADEX1234)
+
+  // Grab the referral code from the URL (e.g. ?ref=ADEX1234)
   const urlParams = new URLSearchParams(window.location.search);
   const refCode = urlParams.get('ref');
   if (refCode) {
     document.getElementById('referral-input').value = refCode;
-    // Automatically switch to the "Create Account" tab if a ref code is present
+    // Automatically switch to the "Create Account" tab
     document.querySelector('[data-tab="register"]').click();
   }
 </script>

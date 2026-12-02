@@ -39,6 +39,13 @@
         </a>
       </div>
 
+      <button data-add-to-cart='{{ {"id": p.id, "name": p.name, "price": p.price, "image": p.image} | tojson }}' 
+        {% if p.stock == 0 %}disabled{% endif %}
+        class="flex-1 py-4 bg-slate-900 hover:bg-slate-800 text-white rounded-2xl font-bold text-lg shadow-float transition disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2">
+  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path></svg>
+  Add to Cart
+</button>
+
       <h1 class="text-3xl md:text-4xl font-black text-slate-900 leading-tight mb-4">{{ p.name }}</h1>
       
       <div class="flex items-end gap-3 mb-6">

@@ -640,7 +640,6 @@ def login():
             return redirect(nxt if safe_next_url(nxt) else url_for("home"))
         flash("Invalid email or password.", "error")
     return render_template("login.html")
-
 @app.route("/register", methods=["GET", "POST"])
 def register():
     if current_user.is_authenticated:
@@ -649,15 +648,18 @@ def register():
         if not limiter.allow(f"register:{client_ip()}", 10, 3600):
             flash("Too many sign-ups from this network. Please try again later.", "error")
             return render_template("login.html"), 429
+            
         username = clip(request.form.get("username"), 50)
         email = clip(request.form.get("email"), 120).lower()
         password = request.form.get("password") or ""
         role = request.form.get("role", "customer")
+        ref_code = clip(request.form.get("ref"), 20) # NEW: Get ref code from form
+        
         if role not in ("customer", "vendor"):
             role = "customer"
 
         if not USERNAME_RE.match(username):
-            flash("Name must be 2-50 characters (letters, numbers, spaces, . ' - _).", "error")
+            flash("Name must be 2-50 characters.", "error")
             return render_template("login.html")
         if not EMAIL_RE.match(email):
             flash("Please enter a valid email address.", "error")
@@ -665,14 +667,30 @@ def register():
         if not (10 <= len(password) <= 128):
             flash("Password must be between 10 and 128 characters.", "error")
             return render_template("login.html")
-        if password.lower() in (email, username.lower()) or len(set(password)) < 4:
-            flash("Please choose a less predictable password.", "error")
-            return render_template("login.html")
         if User.query.filter((User.email == email) | (db.func.lower(User.username) == username.lower())).first():
             flash("That email or username is already taken.", "error")
             return render_template("login.html")
 
-        user = User(username=username, email=email, password_hash=generate_password_hash(password), role=role)
+        # Generate unique referral code for the new user
+        new_ref_code = secrets.token_hex(4).upper()
+        while User.query.filter_by(referral_code=new_ref_code).first():
+            new_ref_code = secrets.token_hex(4).upper()
+
+        user = User(
+            username=username, 
+            email=email, 
+            password_hash=generate_password_hash(password), 
+            role=role,
+            referral_code=new_ref_code
+        )
+        
+        # NEW: Handle Referral Logic
+        if ref_code:
+            referrer = User.query.filter_by(referral_code=ref_code).first()
+            if referrer:
+                user.referred_by_id = referrer.id
+                referrer.referral_count += 1
+
         db.session.add(user)
         db.session.commit()
         session.clear()
@@ -686,6 +704,34 @@ def logout():
     logout_user()
     session.clear()
     return redirect(url_for("home"))
+
+
+@app.route("/referrals")
+@login_required
+def referrals():
+    # Ensure old users get a referral code if they don't have one
+    if not current_user.referral_code:
+        code = secrets.token_hex(4).upper()
+        while User.query.filter_by(referral_code=code).first():
+            code = secrets.token_hex(4).upper()
+        current_user.referral_code = code
+        db.session.commit()
+
+    # Get the people they referred (for the list)
+    referred_users = User.query.filter_by(referred_by_id=current_user.id).order_by(User.created_at.desc()).all()
+    
+    return render_template("referrals.html", referred_users=referred_users)
+
+@app.route("/claim-referral-reward", methods=["POST"])
+@login_required
+def claim_referral_reward():
+    if current_user.referral_count >= 10 and not current_user.has_claimed_referral_reward:
+        current_user.has_claimed_referral_reward = True
+        db.session.commit()
+        flash("🎉 Congratulations! Your reward has been claimed. Our team will contact you shortly.", "success")
+    else:
+        flash("You are not eligible to claim the reward yet.", "error")
+    return redirect(url_for("referrals"))
 
 # ==================================================================
 # PASSWORD RESET
